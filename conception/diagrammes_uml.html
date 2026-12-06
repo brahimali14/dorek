@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dorek – Diagrammes UML</title>
+<style>
+  @page { size: A3 landscape; margin: 10mm; }
+  @page portrait { size: A3 portrait; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1a202c; }
+  section.page { height: 276mm; display: flex; flex-direction: column; break-after: page; overflow: hidden; }
+  section.page.portrait { page: portrait; height: 399mm; }
+  section.page:last-of-type { break-after: auto; }
+  header.h { border-bottom: 3px solid #1f6f43; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; }
+  header.h h2 { margin: 0; font-size: 22pt; color: #1f6f43; }
+  header.h .tag { font-size: 11pt; color: #4a5568; }
+  p.desc { margin: 0 0 8px 0; font-size: 12pt; color: #2d3748; }
+  .dia { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .dia svg { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; }
+  .mermaid { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  footer.f { font-size: 9pt; color: #718096; text-align: right; margin-top: 4px; }
+  .cover { justify-content: center; align-items: center; text-align: center; }
+  .cover h1 { font-size: 40pt; color: #1f6f43; margin: 0 0 8px; }
+  .cover .sub { font-size: 18pt; color: #2d3748; margin-bottom: 30px; }
+  .cover table { margin: 0 auto; border-collapse: collapse; font-size: 13pt; text-align: left; }
+  .cover td { padding: 5px 16px; border-bottom: 1px solid #e2e8f0; }
+  .cover td:first-child { color: #1f6f43; font-weight: 600; }
+  .band { width: 120mm; height: 6px; margin: 0 auto 24px; background: linear-gradient(90deg, #1f6f43 50%, #ffffff 50%); border: 1px solid #1f6f43; }
+  #errors { color: #c53030; font-size: 14pt; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="band"></div>
+  <h1>Dorek – Diagrammes UML</h1>
+  <div class="sub">Plateforme nationale de rendez-vous pour les documents biométriques<br>React · Django · SQLite — 26 novembre 2026</div>
+  <table>
+    <tr><td>1 – 4</td><td>Cas d'utilisation : vue globale, citoyen, agent de guichet, administrateur</td></tr>
+    <tr><td>5 – 8</td><td>Classes : vue d'ensemble, comptes et territoire, procédures et règles, rendez-vous, notifications et tâches</td></tr>
+    <tr><td>9 – 14</td><td>Séquence : inscription, réservation, annulation et liste d'attente, guichet, tâches planifiées, administration</td></tr>
+    <tr><td>15 – 16</td><td>Collaboration : réservation, guichet</td></tr>
+    <tr><td>17 – 20</td><td>États-transitions : rendez-vous, compte citoyen, document du citoyen, liste d'attente</td></tr>
+    <tr><td>21</td><td>Activité : réservation d'un rendez-vous</td></tr>
+  </table>
+  <div id="errors"></div>
+</section>
+
+<!-- ============ CAS D'UTILISATION ============ -->
+<section class="page portrait">
+  <header class="h"><h2>1. Cas d'utilisation – vue globale</h2><span class="tag">Cas d'utilisation</span></header>
+  <p class="desc">Quatre acteurs humains et un acteur système (le planificateur) qui déclenche les traitements automatiques. L'administrateur national est une spécialisation de l'administrateur de wilaya.</p>
+  <div class="dia" id="uc-global"></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>2. Cas d'utilisation – Citoyen</h2><span class="tag">Cas d'utilisation détaillé</span></header>
+  <p class="desc">Les relations « include » sont toujours exécutées ; les « extend » le sont seulement si la condition entre crochets est vraie.</p>
+  <div class="dia" id="uc-citoyen"></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>3. Cas d'utilisation – Agent de guichet</h2><span class="tag">Cas d'utilisation détaillé</span></header>
+  <p class="desc">L'agent ne voit que les rendez-vous de sa commune et de son guichet.</p>
+  <div class="dia" id="uc-agent"></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>4. Cas d'utilisation – Administrateur</h2><span class="tag">Cas d'utilisation détaillé</span></header>
+  <p class="desc">Toutes les règles réglementaires sont des données modifiables par l'administrateur, sans changer le code.</p>
+  <div class="dia" id="uc-admin"></div>
+</section>
+
+<!-- ============ CLASSES ============ -->
+<section class="page">
+  <header class="h"><h2>5. Diagramme de classes – vue d'ensemble</h2><span class="tag">Classes</span></header>
+  <p class="desc">Les 17 entités persistées et leurs associations. Le détail des attributs et des méthodes est donné par paquetage dans les pages 6 à 8.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+classDiagram
+direction LR
+class User
+class Role
+class Dependent
+class AgentProfile
+class Wilaya
+class Commune
+class Guichet
+class WorkingHours
+class Holiday
+class DocumentType
+class Procedure
+class RequirementRule
+class CitizenDocument
+class Appointment
+class WaitlistEntry
+class Notification
+class EmailLog
+class AuditLog
+User ..> Role
+Wilaya "1" *-- "1..*" Commune : contient
+Commune "1" *-- "1..*" Guichet : possède
+Commune "1" *-- "0..*" WorkingHours : horaires
+Commune "0..1" o-- "0..*" Holiday : fériés locaux
+User "0..*" --> "1" Commune : réside à
+User "0..*" --> "0..1" Wilaya : administre
+User "1" o-- "0..*" Dependent : tuteur de
+User "1" -- "0..1" AgentProfile : profil agent
+AgentProfile "0..*" --> "1" Guichet : affecté à
+AgentProfile "0..*" ..> "0..*" Dependent : rattache (livret de famille)
+AgentProfile "0..*" ..> "0..*" CitizenDocument : enregistre (original contrôlé)
+Guichet "0..*" -- "1..*" Procedure : traite
+DocumentType "1" *-- "1..3" Procedure : décline
+Procedure "1" *-- "0..*" RequirementRule : exige
+User "1" -- "0..*" CitizenDocument : détient
+Dependent "1" -- "0..*" CitizenDocument : détient
+CitizenDocument "0..*" --> "1" DocumentType : de type
+User "1" -- "0..*" Appointment : réserve
+Appointment "0..*" --> "0..1" Dependent : pour
+Appointment "0..*" --> "1" Procedure : concerne
+Appointment "0..*" --> "1" Guichet : au guichet
+Appointment "0..*" --> "0..1" AgentProfile : traité par
+User "1" -- "0..*" WaitlistEntry : attend
+WaitlistEntry "0..*" --> "1" Procedure
+WaitlistEntry "0..*" --> "1" Commune
+User "1" -- "0..*" Notification : reçoit
+User "1" -- "0..*" EmailLog : destinataire
+User "1" -- "0..*" AuditLog : auteur
+  </script></div>
+</section>
+
+<section class="page">
+  <header class="h"><h2>6. Classes – paquetage « Comptes et territoire »</h2><span class="tag">Classes détaillées</span></header>
+  <p class="desc">Applications Django <b>accounts</b>, <b>locations</b> et <b>scheduling</b>. Un compte porte un seul rôle ; un agent est rattaché à un guichet donc à une commune.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+classDiagram
+direction TB
+class User {
+  <<Entity>>
+  +int id
+  +String nin
+  +String nom
+  +String prenom
+  +Date dateNaissance
+  +String email
+  +String telephone
+  +String motDePasseHash
+  +Role role
+  +Wilaya adminWilaya
+  +bool emailVerifie
+  +String codeEmailHash
+  +DateTime codeEmailExpire
+  +int essaisCodeEmail
+  +bool consentementDonnees
+  +DateTime dateConsentement
+  +DateTime suspenduJusqua
+  +DateTime dateInscription
+  +age() int
+  +estMineur() bool
+  +estSuspendu() bool
+  +nouveauCodeEmail() String
+  +verifierCodeEmail(String code) String
+  +nombreAbsences(int jours) int
+  +suspendre(int jours) void
+  +leverSuspension() void
+  +anonymiser() void
+}
+class Role {
+  <<enumeration>>
+  CITIZEN
+  AGENT
+  ADMIN
+}
+class Dependent {
+  <<Entity>>
+  +int id
+  +String nin
+  +String nom
+  +String prenom
+  +Date dateNaissance
+  +String lienParente
+  +age() int
+  +estMineur() bool
+}
+class AgentProfile {
+  <<Entity>>
+  +int id
+  +bool actif
+  +DateTime dateAffectation
+  +peutTraiter(Procedure p) bool
+  +desactiver() void
+}
+class Wilaya {
+  <<Entity>>
+  +int id
+  +String code
+  +String nomAr
+  +String nomFr
+}
+class Commune {
+  <<Entity>>
+  +int id
+  +String code
+  +String nomAr
+  +String nomFr
+  +String adresseApc
+  +String telephone
+  +horairesDu(Date jour) WorkingHours
+  +estFerie(Date jour) bool
+  +tauxOccupation(Date jour) float
+}
+class Guichet {
+  <<Entity>>
+  +int id
+  +int numero
+  +String libelle
+  +bool actif
+  +chargeDu(Date jour) int
+}
+class WorkingHours {
+  <<Entity>>
+  +int id
+  +int jourSemaine
+  +Time debut
+  +Time fin
+  +Date periodeDebut
+  +Date periodeFin
+  +String libellePeriode
+  +estApplicable(Date jour) bool
+}
+class Holiday {
+  <<Entity>>
+  +int id
+  +Date date
+  +String libelleAr
+  +String libelleFr
+  +bool recurrentAnnuel
+}
+User ..> Role
+Wilaya "1" *-- "1..*" Commune : contient
+Commune "1" *-- "1..*" Guichet : possède
+Commune "1" *-- "0..*" WorkingHours : horaires
+Commune "0..1" o-- "0..*" Holiday : fériés locaux
+User "0..*" --> "1" Commune : réside à
+User "1" o-- "0..*" Dependent : tuteur de
+User "1" -- "0..1" AgentProfile : profil agent
+AgentProfile "0..*" --> "1" Guichet : affecté à
+AgentProfile "0..*" ..> "0..*" Dependent : rattache (livret de famille)
+User "0..*" --> "0..1" Wilaya : administre
+note for Holiday "commune vide = jour férié national"
+note for WorkingHours "jourSemaine : 0 = dimanche ... 4 = jeudi<br>période renseignée = horaire spécial (Ramadan)"
+note for User "nin : 18 chiffres, unique<br>suspension après 2 absences en 60 jours<br>ADMIN avec wilaya = administrateur de wilaya<br>(sans wilaya = administrateur national)"
+  </script></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>7. Classes – paquetage « Procédures et règles » (1/2 : référentiel)</h2><span class="tag">Classes détaillées</span></header>
+  <p class="desc">Application Django <b>procedures</b> : les données réglementaires que l'administrateur modifie.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+classDiagram
+direction TB
+class DocumentType {
+  <<Entity>>
+  +int id
+  +String code
+  +String nomAr
+  +String nomFr
+  +int validiteAdulteAns
+  +int validiteMineurAns
+  +int ageMajoriteDocument
+  +int fenetreRenouvellementJours
+  +int ageMinimal
+  +PorteeDepot porteeDepot
+  +calculerExpiration(Date delivrance, Date naissance) Date
+}
+class PorteeDepot {
+  <<enumeration>>
+  COMMUNE
+  WILAYA
+}
+class Procedure {
+  <<Entity>>
+  +int id
+  +TypeDemande type
+  +int dureeMinutes
+  +int dureeMinutesDejaEnrole
+  +String infoTimbreFiscal
+  +bool actif
+  +dureePour(ContexteDemande c) int
+}
+class TypeDemande {
+  <<enumeration>>
+  FIRST
+  RENEWAL
+  PICKUP
+}
+class RequirementRule {
+  <<Entity>>
+  +int id
+  +String libelleAr
+  +String libelleFr
+  +JSON condition
+  +bool obligatoire
+  +int ordre
+  +String referenceLegale
+  +Date derniereVerification
+  +estApplicable(ContexteDemande c) bool
+}
+class CitizenDocument {
+  <<Entity>>
+  +int id
+  +String numero
+  +Date dateDelivrance
+  +Date dateExpiration
+  +bool biometrieCapturee
+  +bool alerteEnvoyee
+  +joursAvantExpiration() int
+  +estDansFenetreRenouvellement() bool
+}
+class Guichet {
+  <<externe>>
+}
+class User {
+  <<externe>>
+}
+class Dependent {
+  <<externe>>
+}
+DocumentType "1" *-- "1..3" Procedure : décline
+Procedure "1" *-- "0..*" RequirementRule : exige
+CitizenDocument "0..*" --> "1" DocumentType : de type
+Guichet "0..*" -- "1..*" Procedure : traite
+User "1" -- "0..*" CitizenDocument : détient
+Dependent "1" -- "0..*" CitizenDocument : détient
+DocumentType ..> PorteeDepot
+Procedure ..> TypeDemande
+note for RequirementRule "condition JSON, exemples :<br>est_mineur = true<br>a_document_biometrique = false<br>motif = PERTE_VOL"
+note for DocumentType "CNIBE, PASSPORT, DRIVING_LICENSE<br>valeurs modifiables par l'administrateur"
+  </script></div>
+</section>
+
+<section class="page">
+  <header class="h"><h2>7. Classes – paquetage « Procédures et règles » (2/2 : moteur de règles)</h2><span class="tag">Classes détaillées</span></header>
+  <p class="desc">Le moteur de règles lit le référentiel pour décider de l'éligibilité et calculer la checklist.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+classDiagram
+direction LR
+class EligibilityService {
+  <<Service>>
+  +verifier(Demandeur d, Procedure p, MotifRenouvellement m) Decision
+  +construireContexte(Demandeur d, MotifRenouvellement m) ContexteDemande
+  +controlerAgeMinimal(ContexteDemande c, DocumentType t) bool
+  +controlerFenetre(CitizenDocument doc, MotifRenouvellement m) bool
+  +controlerRdvActif(Demandeur d, DocumentType t) bool
+  +calculerChecklist(ContexteDemande c, Procedure p) List~RequirementRule~
+}
+class ContexteDemande {
+  <<DTO>>
+  +int age
+  +bool estMineur
+  +bool aDocumentBiometrique
+  +bool dejaEnrole
+  +MotifRenouvellement motif
+}
+class Decision {
+  <<DTO>>
+  +bool eligible
+  +String motifRefus
+  +Date dateOuverture
+  +List~RequirementRule~ checklist
+  +int dureeMinutes
+}
+class MotifRenouvellement {
+  <<enumeration>>
+  EXPIRATION
+  CHANGEMENT_ETAT_CIVIL
+  PERTE_VOL
+  DETERIORATION
+  MINEUR_19_ANS
+}
+class RequirementRule {
+  <<externe>>
+}
+class CitizenDocument {
+  <<externe>>
+}
+class Procedure {
+  <<externe>>
+}
+class DocumentType {
+  <<externe>>
+}
+EligibilityService ..> ContexteDemande : construit
+EligibilityService ..> Decision : produit
+EligibilityService ..> RequirementRule : évalue
+EligibilityService ..> CitizenDocument : consulte
+EligibilityService ..> Procedure : lit
+EligibilityService ..> DocumentType : lit
+ContexteDemande ..> MotifRenouvellement
+Decision "1" o-- "0..*" RequirementRule : checklist
+note for EligibilityService "Demandeur = User (lui-même) ou Dependent (enfant)<br>Aucune règle n'est écrite dans le code :<br>tout est lu en base"
+  </script></div>
+</section>
+
+<section class="page">
+  <header class="h"><h2>8. Classes – paquetage « Rendez-vous » (1/2)</h2><span class="tag">Classes détaillées</span></header>
+  <p class="desc">Application Django <b>appointments</b>. Les classes marquées « externe » sont détaillées dans les paquetages 6 et 7.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+classDiagram
+direction LR
+class Appointment {
+  <<Entity>>
+  +int id
+  +String code
+  +String jetonQR
+  +Date date
+  +Time heureDebut
+  +Time heureFin
+  +Statut statut
+  +MotifRenouvellement motif
+  +JSON checklistVerifiee
+  +JSON piecesManquantes
+  +bool prioritaire
+  +int note
+  +bool documentPret
+  +bool documentRetire
+  +bool rappelEnvoye
+  +DateTime creeLe
+  +DateTime checkInLe
+  +DateTime appeleLe
+  +DateTime clotureLe
+  +annuler() void
+  +deplacer(Date d, Time h) void
+  +checkIn() void
+  +appeler() void
+  +cloturer() void
+  +signalerIncomplet(List pieces) void
+  +marquerPret(String numero) void
+  +etapeDocument() String
+  +marquerAbsent() void
+  +noter(int etoiles) void
+  +peutEtreModifie() bool
+  +positionDansFile() int
+}
+class Statut {
+  <<enumeration>>
+  CONFIRMED
+  CHECKED_IN
+  IN_SERVICE
+  DONE
+  INCOMPLETE
+  NO_SHOW
+  CANCELLED
+}
+class Creneau {
+  <<DTO>>
+  +Time heure
+  +int placesLibres
+  +List~Guichet~ guichets
+}
+class SlotService {
+  <<Service>>
+  +disponibilites(Commune c, Procedure p, Date d) List~Creneau~
+  +attribuerGuichet(Commune c, Procedure p, Date d, Time h) Guichet
+  +reserver(Demandeur d, Procedure p, Creneau c) Appointment
+}
+class TicketService {
+  <<Service>>
+  +genererCode() String
+  +signerJeton(Appointment a) String
+  +verifierJeton(String jeton, AgentProfile agent) Appointment
+  +genererQR(Appointment a) Image
+  +genererPDF(Appointment a) File
+}
+class WaitlistEntry {
+  <<Entity>>
+  +int id
+  +Date dateSouhaitee
+  +DateTime inscritLe
+  +DateTime notifieLe
+  +DateTime expireLe
+  +bool servi
+  +notifier(Creneau c) void
+}
+class User {
+  <<externe>>
+}
+class Dependent {
+  <<externe>>
+}
+class Procedure {
+  <<externe>>
+}
+class Guichet {
+  <<externe>>
+}
+class AgentProfile {
+  <<externe>>
+}
+class Commune {
+  <<externe>>
+}
+Appointment ..> Statut
+User "1" -- "0..*" Appointment : réserve
+Appointment "0..*" --> "0..1" Dependent : pour
+Appointment "0..*" --> "1" Procedure : concerne
+Appointment "0..*" --> "1" Guichet : au guichet
+Appointment "0..*" --> "0..1" AgentProfile : traité par
+User "1" -- "0..*" WaitlistEntry : attend
+WaitlistEntry "0..*" --> "1" Procedure
+WaitlistEntry "0..*" --> "1" Commune
+SlotService ..> Creneau : produit
+SlotService ..> Appointment : crée
+TicketService ..> Appointment : signe et vérifie
+note for Appointment "unicité : (guichet, date, heureDebut)<br>sur les statuts actifs<br>code : RDV-XXXX-XXXX unique"
+  </script></div>
+</section>
+
+<section class="page">
+  <header class="h"><h2>8. Classes – paquetage « Notifications, audit et tâches » (2/2)</h2><span class="tag">Classes détaillées</span></header>
+  <p class="desc">Application Django <b>notifications</b> et tâches planifiées. Chaque e-mail est tracé dans EmailLog, chaque action sensible dans AuditLog.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+classDiagram
+direction LR
+class NotificationService {
+  <<Service>>
+  +envoyer(User u, String modele, dict contexte) void
+  +notifierListeAttente(Creneau c) void
+  +rendreGabarit(String modele, String langue) String
+}
+class SchedulerJobs {
+  <<Service>>
+  +envoyerRappels24h() void
+  +marquerAbsents() void
+  +expirerOffresListeAttente() void
+  +alerterExpirations() void
+}
+class Notification {
+  <<Entity>>
+  +int id
+  +String type
+  +String titre
+  +String message
+  +bool lu
+  +DateTime creeLe
+  +marquerLu() void
+}
+class EmailLog {
+  <<Entity>>
+  +int id
+  +String modele
+  +String destinataire
+  +String statut
+  +String erreur
+  +DateTime envoyeLe
+}
+class AuditLog {
+  <<Entity>>
+  +int id
+  +String action
+  +String typeObjet
+  +int idObjet
+  +String adresseIP
+  +DateTime date
+  +enregistrer(User auteur, String action, objet)$ void
+}
+class User {
+  <<externe>>
+}
+class Appointment {
+  <<externe>>
+}
+class WaitlistEntry {
+  <<externe>>
+}
+class CitizenDocument {
+  <<externe>>
+}
+User "1" -- "0..*" Notification : reçoit
+User "1" -- "0..*" EmailLog : destinataire
+User "1" -- "0..*" AuditLog : auteur
+NotificationService ..> Notification : crée
+NotificationService ..> EmailLog : trace
+SchedulerJobs ..> NotificationService : utilise
+SchedulerJobs ..> Appointment : rappels, absences
+SchedulerJobs ..> WaitlistEntry : expire les offres
+SchedulerJobs ..> CitizenDocument : alertes d'expiration
+note for SchedulerJobs "django-apscheduler<br>toutes les 10 min, alertes chaque jour à 8 h"
+  </script></div>
+</section>
+
+<!-- ============ SÉQUENCES ============ -->
+<section class="page portrait">
+  <header class="h"><h2>9. Séquence – Inscription, vérification de l'e-mail et connexion</h2><span class="tag">Séquence</span></header>
+  <p class="desc">L'e-mail est vérifié une seule fois, par un code à 6 chiffres, juste après l'inscription. Aucun jeton JWT n'est émis tant que le compte n'est pas vérifié ; ensuite, la connexion ne redemande plus jamais de code.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+sequenceDiagram
+autonumber
+actor C as Citoyen
+participant F as Frontend React
+participant API as API Django
+participant DB as SQLite
+participant N as NotificationService
+participant M as Serveur SMTP
+rect rgb(240, 248, 240)
+Note over C,M: Inscription
+C->>F: Remplit le formulaire (NIN, identité, e-mail, mot de passe, commune)
+C->>F: Coche le consentement (loi 18-07)
+F->>F: Validation locale : NIN 18 chiffres, e-mail, mot de passe
+F->>API: POST /api/auth/register/
+API->>DB: Chercher un User avec ce NIN ou cet e-mail
+DB-->>API: Résultat
+alt NIN ou e-mail déjà utilisé
+  API-->>F: 400 champ en doublon
+  F-->>C: Message d'erreur sur le champ
+else Données valides
+  API->>DB: INSERT User (emailVerifie = false, mot de passe haché)
+  API->>API: nouveauCodeEmail() : code à 6 chiffres haché, valable 30 min
+  API->>N: envoyer(user, "verification_email", code)
+  N-)M: E-mail avec le code à 6 chiffres
+  N->>DB: INSERT EmailLog
+  API-->>F: 201 compte créé
+  F-->>C: Écran de saisie du code
+end
+end
+rect rgb(240, 244, 252)
+Note over C,M: Vérification de l'e-mail (une seule fois)
+C->>F: Saisit le code reçu
+F->>API: POST /api/auth/verify-email/ (e-mail, code)
+API->>API: verifierCodeEmail(code)
+alt Code faux, expiré ou 5 essais dépassés
+  API-->>F: 400 code invalide / expiré / trop d'essais
+  F-->>C: Message d'erreur et bouton "Renvoyer un code"
+else Code correct
+  API->>DB: UPDATE User SET emailVerifie = true, effacer le code
+  API-->>F: 200 e-mail vérifié
+  F->>API: POST /api/auth/login/ (connexion automatique)
+  API-->>F: 200 jetons JWT
+  F-->>C: Tableau de bord citoyen, sans repasser par la connexion
+end
+end
+rect rgb(252, 246, 238)
+Note over C,M: Connexions suivantes
+C->>F: Saisit e-mail et mot de passe
+F->>API: POST /api/auth/login/
+API->>DB: Lire le User et comparer le hachage
+alt Identifiants incorrects
+  API-->>F: 401 identifiants invalides
+  F-->>C: Message d'erreur
+else E-mail jamais vérifié (code non saisi à l'inscription)
+  API->>API: Nouveau code seulement si le précédent a expiré
+  API-->>F: 403 email_not_verified, aucun jeton
+  F-->>C: Écran de saisie du code, puis entrée directe
+else Compte vérifié
+  API-->>F: 200 jeton access (15 min) et jeton refresh (7 jours)
+  F->>F: Stocker les jetons et rediriger selon le rôle
+  F-->>C: Tableau de bord, sans aucun code
+end
+end
+  </script></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>10. Séquence – Réserver un rendez-vous (1/2 : éligibilité et checklist)</h2><span class="tag">Séquence</span></header>
+  <p class="desc">Étapes 1 à 4 de l'assistant. Le moteur de règles décide de l'éligibilité et calcule la liste exacte des pièces pour ce cas.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+sequenceDiagram
+autonumber
+actor C as Citoyen
+participant F as Frontend React
+participant API as API Django
+participant E as EligibilityService
+participant DB as SQLite
+Note over C,F: Étapes 1 à 3 : demandeur, document, type de demande
+C->>F: Choisit le demandeur (moi ou un enfant)
+C->>F: Choisit le document et le type (première demande ou renouvellement + motif)
+F->>API: POST /api/eligibility/ (demandeur, procédure, motif)
+API->>API: Contrôler JWT, rôle CITIZEN, e-mail vérifié, compte non suspendu
+alt Compte non vérifié ou suspendu
+  API-->>F: 403 réservation interdite (motif)
+  F-->>C: Affiche le blocage et sa date de fin
+else Compte autorisé
+  API->>E: verifier(demandeur, procédure, motif)
+  E->>DB: Lire DocumentType, CitizenDocument, RequirementRule
+  DB-->>E: Données
+  E->>E: construireContexte() : âge, mineur, document biométrique, déjà enrôlé
+  E->>E: controlerAgeMinimal()
+  E->>E: controlerFenetre() : 90 jours avant expiration, sauf perte, vol, détérioration, état civil
+  E->>DB: controlerRdvActif() et demande en cours (dépôt fait, document pas encore retiré) ?
+  DB-->>E: Résultat
+  alt Non éligible
+    E-->>API: Decision(eligible = false, motifRefus, dateOuverture)
+    API-->>F: 422 motif du refus
+    F-->>C: Affiche la raison et la date d'ouverture
+  else Éligible
+    E->>E: calculerChecklist() : garder les règles dont la condition est vraie
+    E->>E: dureePour() : créneau court si déjà enrôlé
+    E-->>API: Decision(eligible = true, checklist, durée)
+    API-->>F: 200 checklist et durée
+    Note over C,F: Étape 4 : pièces à fournir
+    F-->>C: Affiche la liste des pièces à apporter (information)
+    Note over C,F: Le citoyen ne coche rien : l'agent contrôle les originaux au guichet
+  end
+end
+  </script></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>10. Séquence – Réserver un rendez-vous (2/2 : créneau et confirmation)</h2><span class="tag">Séquence</span></header>
+  <p class="desc">Étapes 5 et 6. L'éligibilité est revérifiée à l'enregistrement, et la contrainte d'unicité empêche la double réservation.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+sequenceDiagram
+autonumber
+actor C as Citoyen
+participant F as Frontend React
+participant API as API Django
+participant S as SlotService
+participant T as TicketService
+participant DB as SQLite
+participant N as NotificationService
+participant M as Serveur SMTP
+Note over C,F: Étape 5 : lieu et horaire
+F->>API: GET /api/communes/ (portée COMMUNE ou WILAYA)
+API-->>F: Communes autorisées et taux d'occupation
+C->>F: Choisit une commune et une date (J+1 à J+30)
+F->>API: GET /api/availability/ (commune, procédure, date)
+API->>S: disponibilites(commune, procédure, date)
+S->>DB: Jour férié ? Horaires du jour ? Période spéciale ?
+S->>DB: Guichets qui traitent la procédure et RDV déjà pris
+DB-->>S: Données
+S->>S: Découper les plages selon la durée
+S->>S: Retirer créneaux pris, passés et quota prioritaire
+S-->>API: Liste de Creneau (heure, places libres)
+API-->>F: 200 créneaux
+F-->>C: Calendrier et créneaux libres
+alt Aucun créneau libre
+  C->>F: Rejoindre la liste d'attente
+  F->>API: POST /api/waitlist/
+  API->>DB: INSERT WaitlistEntry
+  API-->>F: 201 inscrit en liste d'attente
+  F-->>C: Confirmation de l'inscription
+else Créneau choisi
+  Note over C,F: Étape 6 : confirmation
+  C->>F: Confirme le créneau
+  F->>API: POST /api/appointments/
+  API->>API: Revérifier l'éligibilité (séquence 10, partie 1)
+  API->>S: attribuerGuichet() : le moins chargé ce jour-là
+  API->>T: genererCode() et signerJeton()
+  API->>DB: BEGIN, INSERT Appointment (CONFIRMED), COMMIT
+  alt Contrainte d'unicité violée
+    DB-->>API: IntegrityError
+    API-->>F: 409 créneau indisponible
+    F-->>C: Propose les créneaux restants
+  else Insertion réussie
+    DB-->>API: Rendez-vous créé
+    API->>DB: INSERT AuditLog
+    API->>N: envoyer(citoyen, "confirmation", ticket)
+    N->>T: genererQR(rendez-vous)
+    N-)M: E-mail de confirmation avec QR code joint
+    API-->>F: 201 ticket (code, QR, guichet, heure)
+    F-->>C: Affiche le ticket (PDF, ajout au calendrier)
+  end
+end
+  </script></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>11. Séquence – Annuler ou déplacer un rendez-vous, liste d'attente</h2><span class="tag">Séquence</span></header>
+  <p class="desc">Possible jusqu'à 2 heures avant le créneau. Le créneau libéré est proposé au premier inscrit de la liste d'attente, qui a 2 heures pour le prendre.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+sequenceDiagram
+autonumber
+actor C as Citoyen
+participant F as Frontend React
+participant API as API Django
+participant DB as SQLite
+participant N as NotificationService
+participant M as Serveur SMTP
+actor W as Citoyen en attente
+C->>F: Ouvre "Mes rendez-vous" et choisit Annuler ou Déplacer
+F->>API: POST /api/appointments/:id/cancel/ ou /reschedule/
+API->>DB: Lire le rendez-vous
+DB-->>API: Rendez-vous
+API->>API: peutEtreModifie() : statut CONFIRMED et au moins 2 h avant
+alt Modification impossible
+  API-->>F: 409 modification impossible
+  F-->>C: Message explicatif
+else Modification autorisée
+  alt Annulation
+    API->>DB: UPDATE statut = CANCELLED et INSERT AuditLog
+    API->>N: envoyer(citoyen, "annulation")
+    N-)M: E-mail de confirmation d'annulation
+  else Déplacement
+    API->>DB: BEGIN, UPDATE date et heure (contrainte d'unicité), COMMIT
+    API->>N: envoyer(citoyen, "deplacement", nouveau ticket)
+    N-)M: E-mail avec le nouveau créneau
+  end
+  API-->>F: 200 opération réussie
+  F-->>C: Liste des rendez-vous mise à jour
+  Note over API,DB: L'ancien créneau est libéré
+  API->>DB: Chercher le premier WaitlistEntry non servi (même procédure, commune, date)
+  DB-->>API: Entrée trouvée ou aucune
+  opt Une personne attend
+    API->>DB: UPDATE notifieLe = maintenant, expireLe = maintenant + 2 h
+    API->>N: notifierListeAttente(créneau)
+    N-)M: E-mail "Un créneau s'est libéré" avec lien direct
+    M--)W: Réception de l'e-mail
+    W->>F: Ouvre le lien et réserve dans les 2 h
+    F->>API: POST /api/appointments/ (même flux que la séquence 10)
+    API->>DB: UPDATE WaitlistEntry SET servi = true
+  end
+end
+  </script></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>12. Séquence – Guichet (1/2 : vérification et check-in)</h2><span class="tag">Séquence</span></header>
+  <p class="desc">Le code n'est valable que le jour même, dans la commune de l'agent, de 30 minutes avant à 15 minutes après l'heure, et une seule fois.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+sequenceDiagram
+autonumber
+actor C as Citoyen
+actor A as Agent
+participant F as Interface agent
+participant API as API Django
+participant T as TicketService
+participant DB as SQLite
+A->>F: Ouvre « File du jour »
+F->>API: GET /api/agent/today/
+API->>DB: RDV du jour du guichet de l'agent
+DB-->>API: Rendez-vous
+API-->>F: Liste triée par heure
+C->>A: Présente le QR code (ou dicte le code)
+alt Caméra disponible
+  A->>F: Scanne le QR code
+else Caméra indisponible
+  A->>F: Saisit le code RDV-XXXX-XXXX
+end
+F->>API: POST /api/agent/verify/ (jeton ou code)
+API->>T: verifierJeton(jeton, agent)
+T->>T: Contrôler la signature
+T->>DB: Lire le rendez-vous
+DB-->>T: Rendez-vous
+T->>T: Date = aujourd'hui ? Commune = commune de l'agent ?
+T->>T: Statut = CONFIRMED ? Heure entre H-30 min et H+15 min ?
+alt Contrôle échoué
+  T-->>API: Rejet avec motif
+  API->>DB: INSERT AuditLog (tentative rejetée)
+  API-->>F: 400 motif du rejet
+  F-->>A: Affiche le motif
+else Contrôle réussi
+  T-->>API: Rendez-vous valide
+  API->>DB: UPDATE statut = CHECKED_IN, checkInLe
+  API->>DB: INSERT AuditLog
+  API-->>F: Fiche : demandeur, tuteur, procédure, motif, checklist
+  F-->>A: Affiche la fiche
+  A-->>C: Invite à patienter en salle
+end
+  </script></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>12. Séquence – Guichet (2/2 : appel, contrôle des pièces et clôture)</h2><span class="tag">Séquence</span></header>
+  <p class="desc">L'écran de salle interroge l'API toutes les 10 secondes. La clôture envoie toujours un e-mail au citoyen.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+sequenceDiagram
+autonumber
+actor C as Citoyen
+actor A as Agent
+participant F as Interface agent
+participant API as API Django
+participant DB as SQLite
+participant E as Écran de salle
+participant N as NotificationService
+participant M as Serveur SMTP
+A->>F: Appeler le suivant
+F->>API: POST /api/agent/appointments/:id/call/
+API->>DB: UPDATE statut = IN_SERVICE, appeleLe
+API-->>F: 200
+loop Toutes les 10 secondes
+  E->>API: GET /api/display/:commune/
+  API->>DB: Appels en cours de la commune
+  API-->>E: Liste des appels
+end
+E-->>C: Affiche « Guichet 2 → RDV-K7M3-QX9P »
+C->>A: Se présente et remet les pièces
+A->>F: Vérifie les originaux et coche les pièces présentées
+alt Toutes les pièces obligatoires sont cochées
+  F->>API: POST /api/agent/appointments/:id/complete/ (pièces cochées)
+  API->>API: Revérifier : aucune pièce obligatoire manquante, sinon refus
+  API->>DB: UPDATE statut = DONE, checklistVerifiee, clotureLe
+  API->>DB: INSERT AuditLog
+  API->>N: envoyer(citoyen, "merci_noter")
+  N-)M: E-mail d'invitation à noter le service
+else Pièce obligatoire manquante
+  F->>API: POST /api/agent/appointments/:id/incomplete/ (pièces obligatoires manquantes)
+  API->>DB: UPDATE statut = INCOMPLETE, piecesManquantes
+  API->>DB: INSERT AuditLog
+  API->>N: envoyer(citoyen, "dossier_incomplet")
+  N-)M: E-mail : pièces manquantes et lien de réservation
+end
+API-->>F: 200 rendez-vous clôturé
+F-->>A: Retour à la file du jour
+  </script></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>13. Séquence – Tâches planifiées (rappels, absences, expirations)</h2><span class="tag">Séquence</span></header>
+  <p class="desc">Le planificateur (django-apscheduler) est le seul acteur. Il tourne toutes les 10 minutes, et une fois par jour pour les alertes d'expiration.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+sequenceDiagram
+autonumber
+participant P as Planificateur (APScheduler)
+participant J as SchedulerJobs
+participant DB as SQLite
+participant N as NotificationService
+participant M as Serveur SMTP
+loop Toutes les 10 minutes
+  rect rgb(240, 248, 240)
+  P->>J: envoyerRappels24h()
+  J->>DB: RDV CONFIRMED dans les prochaines 24 h, rappel non envoyé
+  DB-->>J: Rendez-vous
+  loop Pour chaque rendez-vous
+    J->>N: envoyer(citoyen, "rappel")
+    N-)M: E-mail de rappel (heure, adresse, pièces)
+    J->>DB: UPDATE rappelEnvoye = true
+  end
+  end
+  rect rgb(252, 240, 240)
+  P->>J: marquerAbsents()
+  J->>DB: RDV CONFIRMED dont l'heure + 15 min est dépassée
+  DB-->>J: Rendez-vous
+  loop Pour chaque rendez-vous
+    J->>DB: UPDATE statut = NO_SHOW
+    J->>DB: Compter les absences du citoyen sur 60 jours
+    alt 2 absences ou plus
+      J->>DB: UPDATE User.suspenduJusqua = aujourd'hui + 7 jours
+      J->>N: envoyer(citoyen, "suspension")
+    else Première absence
+      J->>N: envoyer(citoyen, "avertissement_absence")
+    end
+    N-)M: E-mail
+  end
+  end
+  rect rgb(240, 244, 252)
+  P->>J: expirerOffresListeAttente()
+  J->>DB: Offres de liste d'attente dont expireLe est dépassé
+  DB-->>J: Entrées expirées
+  J->>N: notifierListeAttente(créneau) pour la personne suivante
+  N-)M: E-mail "Un créneau s'est libéré"
+  end
+end
+loop Chaque jour à 8 h
+  P->>J: alerterExpirations()
+  J->>DB: CitizenDocument expirant dans 90 jours, alerte non envoyée
+  DB-->>J: Documents
+  J->>N: envoyer(citoyen, "expiration_proche")
+  N-)M: E-mail "Réservez votre renouvellement"
+  J->>DB: UPDATE alerteEnvoyee = true
+end
+  </script></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>14. Séquence – Administration : créer un agent, ajouter une règle de pièce</h2><span class="tag">Séquence</span></header>
+  <p class="desc">Chaque action de l'administrateur est tracée dans le journal d'audit. Un administrateur de wilaya ne crée des agents que sur les guichets de sa wilaya ; les règles de pièces sont réservées à l'administrateur national.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+sequenceDiagram
+autonumber
+actor AD as Administrateur
+participant F as Interface admin
+participant API as API Django
+participant DB as SQLite
+participant N as NotificationService
+participant M as Serveur SMTP
+actor AG as Nouvel agent
+rect rgb(240, 248, 240)
+Note over AD,AG: Créer un compte agent
+AD->>F: Formulaire "Nouvel agent" (identité, e-mail, commune, guichet)
+F->>API: POST /api/admin/agents/
+API->>API: Contrôler le rôle ADMIN
+API->>DB: Lire le guichet et sa commune
+DB-->>API: Guichet, commune, wilaya
+alt Administrateur de wilaya et guichet hors de sa wilaya
+  API-->>F: 400 hors de votre wilaya
+  F-->>AD: Message d'erreur
+else Données valides
+  API->>DB: INSERT User (role = AGENT) et AgentProfile
+  API->>DB: INSERT AuditLog
+  API->>N: envoyer(agent, "activation_compte")
+  N-)M: E-mail avec le lien de définition du mot de passe
+  M--)AG: Réception de l'e-mail
+  API-->>F: 201 agent créé
+end
+end
+rect rgb(240, 244, 252)
+Note over AD,AG: Ajouter une règle de pièce exigée
+AD->>F: Saisit procédure, libellés ar/fr, condition, obligatoire, référence légale
+F->>F: Construire la condition JSON depuis le formulaire
+F->>API: POST /api/admin/rules/
+API->>API: Contrôler : administrateur national, condition (clés autorisées uniquement)
+alt Administrateur de wilaya
+  API-->>F: 403 réservé à l'administrateur national
+else Condition invalide
+  API-->>F: 400 clé de condition inconnue
+else Condition valide
+  API->>DB: INSERT RequirementRule (derniereVerification = aujourd'hui)
+  API->>DB: INSERT AuditLog
+  API-->>F: 201 règle créée
+  F-->>AD: Règle visible dans la liste
+end
+end
+  </script></div>
+</section>
+
+<!-- ============ COLLABORATION ============ -->
+<section class="page">
+  <header class="h"><h2>15. Collaboration – Réserver un rendez-vous</h2><span class="tag">Collaboration</span></header>
+  <p class="desc">Mêmes échanges que la séquence 10, vus sous l'angle des liens entre objets. Le numéro donne l'ordre, « → X » le destinataire du message.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+flowchart LR
+  C["<u>c : Citoyen</u>"]
+  F["<u>: FrontendReact</u>"]
+  API["<u>: APIDjango</u>"]
+  E["<u>: EligibilityService</u><br/><small>4 : construireContexte()<br/>5 : calculerChecklist()</small>"]
+  S["<u>: SlotService</u>"]
+  T["<u>: TicketService</u>"]
+  R["<u>rdv : Appointment</u>"]
+  N["<u>: NotificationService</u>"]
+  M["<u>: ServeurSMTP</u>"]
+  C ---|"1 : choisir(demandeur, document, type, motif) → F<br/>7 : consulterPieces() → F<br/>10 : choisirCreneau() → F<br/>18 : afficherTicket(code, QR) → C"| F
+  F ---|"2 : POST /eligibility/ → API<br/>6 : Decision + checklist → F<br/>8 : GET /availability/ → API<br/>11 : POST /appointments/ → API"| API
+  API ---|"3 : verifier(demandeur, procédure, motif) → E"| E
+  API ---|"9 : disponibilites(commune, procédure, date) → S<br/>12 : attribuerGuichet() → S"| S
+  API ---|"13 : genererCode(), signerJeton() → T"| T
+  API ---|"14 : «create» Appointment(CONFIRMED) → R"| R
+  API ---|"15 : envoyer(citoyen, confirmation) → N"| N
+  N ---|"16 : genererQR(rdv) → T"| T
+  N ---|"17 : envoyerEmail(QR joint) → M"| M
+  </script></div>
+</section>
+
+<section class="page">
+  <header class="h"><h2>16. Collaboration – Vérifier et traiter un rendez-vous au guichet</h2><span class="tag">Collaboration</span></header>
+  <p class="desc">Mêmes échanges que la séquence 12. L'interface de l'agent ne modifie jamais la base directement : tout passe par l'API.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+flowchart LR
+  A["<u>a : Agent</u>"]
+  F["<u>: InterfaceAgent</u>"]
+  API["<u>: APIDjango</u>"]
+  T["<u>: TicketService</u>"]
+  R["<u>rdv : Appointment</u>"]
+  L["<u>: AuditLog</u>"]
+  E["<u>: EcranSalle</u>"]
+  N["<u>: NotificationService</u>"]
+  M["<u>: ServeurSMTP</u>"]
+  A ---|"1 : scanner(QR) → F<br/>7 : fiche + checklist → A<br/>8 : appelerSuivant() → F<br/>12 : cocherPieces() → F<br/>13 : cloturer() → F"| F
+  F ---|"2 : POST /verify/ → API<br/>9 : POST /call/ → API<br/>14 : POST /complete/ ou /incomplete/ → API"| API
+  API ---|"3 : verifierJeton(jeton, agent) → T"| T
+  T ---|"4 : lire() → R"| R
+  API ---|"5 : checkIn() → R<br/>10 : appeler() → R<br/>15 : cloturer() ou signalerIncomplet(pièces) → R"| R
+  API ---|"6 : enregistrer(check-in) → L<br/>16 : enregistrer(clôture) → L"| L
+  E ---|"11 : lireAppels() → API (toutes les 10 s)"| API
+  API ---|"17 : envoyer(citoyen, modèle) → N"| N
+  N ---|"18 : envoyerEmail() → M"| M
+  </script></div>
+</section>
+
+<!-- ============ ÉTATS ============ -->
+<section class="page">
+  <header class="h"><h2>17. États-transitions – Rendez-vous (Appointment)</h2><span class="tag">États-transitions</span></header>
+  <p class="desc">Notation : événement [garde] / action. Un dossier incomplet donne lieu à une nouvelle réservation, pas à une reprise du même rendez-vous. L'état composite « Terminé » suit le document après le dépôt, comme le citoyen le voit dans son espace.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+stateDiagram-v2
+direction LR
+state "Confirmé (CONFIRMED)" as Confirme
+state "Arrivé (CHECKED_IN)" as Arrive
+state "En service (IN_SERVICE)" as EnService
+state "Terminé (DONE)" as Termine
+state "Dossier incomplet (INCOMPLETE)" as Incomplet
+state "Annulé (CANCELLED)" as Annule
+state "Absent (NO_SHOW)" as Absent
+state choixAbsence <<choice>>
+[*] --> Confirme : reserver() [éligible et créneau libre] / genererCode(), signerJeton(), e-mail
+Confirme --> Annule : annuler() [au moins 2 h avant] / libérer le créneau
+Confirme --> Arrive : checkIn() [jeton valide, aujourd'hui, bonne commune, H-30 min à H+15 min] / AuditLog
+Confirme --> choixAbsence : après(H+15 min) [aucun check-in]
+choixAbsence --> Absent : [moins de 2 absences en 60 jours] / e-mail d'avertissement
+choixAbsence --> Absent : [2 absences ou plus en 60 jours] / suspendre le compte 7 jours
+Arrive --> EnService : appeler() / afficher sur l'écran de salle
+EnService --> Termine : cloturer() [pièces obligatoires cochées] / AuditLog
+EnService --> Incomplet : signalerIncomplet(pièces) / e-mail des pièces manquantes
+state Termine {
+  state "En fabrication" as EnFabrication
+  state "Prêt au retrait" as PretRetrait
+  state "Retiré" as Retire
+  [*] --> EnFabrication
+  EnFabrication --> PretRetrait : marquerPret(numéro) [agent] / document enregistré, e-mail
+  PretRetrait --> Retire : RDV de retrait terminé
+  Retire --> [*]
+}
+Termine --> [*]
+Incomplet --> [*]
+Annule --> [*]
+Absent --> [*]
+note right of Annule
+  Le créneau libéré est proposé
+  au premier de la liste d'attente
+end note
+note left of Confirme
+  Transitions internes (reste Confirmé) :
+  deplacer(date, heure) [au moins 2 h avant,
+  créneau libre] / nouveau ticket, e-mail
+  après(H-24 h) / e-mail de rappel
+end note
+note right of Arrive
+  Le citoyen suit sa position
+  dans la file sur son téléphone
+end note
+note right of Termine
+  Sous-états : première demande et renouvellement
+  (un RDV de retrait se termine directement).
+  noter(1 à 5) possible une fois, à tout moment.
+end note
+  </script></div>
+</section>
+
+<section class="page">
+  <header class="h"><h2>18. États-transitions – Compte citoyen (User)</h2><span class="tag">États-transitions</span></header>
+  <p class="desc">Seul l'état « Actif » permet de réserver. La suppression anonymise les données personnelles (loi 18-07) ; les rendez-vous passés restent pour les statistiques.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+stateDiagram-v2
+direction LR
+state "E-mail non vérifié" as NonVerifie
+state "Actif" as Actif
+state "Suspendu" as Suspendu
+state "Supprimé (anonymisé)" as Supprime
+[*] --> NonVerifie : inscrire() [NIN valide et unique, consentement coché] / envoyer le code
+NonVerifie --> NonVerifie : renvoyerCode() / nouveau code valable 30 min
+NonVerifie --> Actif : verifierCodeEmail(code) [code correct, moins de 30 min, moins de 5 essais]
+Actif --> Suspendu : 2e absence en 60 jours / suspenduJusqua = aujourd'hui + 7 j, e-mail
+Suspendu --> Actif : après(suspenduJusqua)
+Suspendu --> Actif : leverSuspension() [administrateur] / AuditLog
+Actif --> Supprime : supprimerCompte() / anonymiser(), annuler les RDV futurs
+Suspendu --> Supprime : supprimerCompte() / anonymiser()
+NonVerifie --> Supprime : supprimerCompte()
+Supprime --> [*]
+note right of Actif
+  Peut réserver, annuler,
+  déplacer, réserver pour ses enfants
+end note
+note right of Suspendu
+  Consultation seulement,
+  aucune nouvelle réservation
+end note
+note left of NonVerifie
+  Ne peut pas se connecter :
+  le code est demandé
+  une seule fois
+end note
+  </script></div>
+</section>
+
+<section class="page">
+  <header class="h"><h2>19. États-transitions – Document du citoyen (CitizenDocument)</h2><span class="tag">États-transitions</span></header>
+  <p class="desc">Ces états pilotent l'alerte d'expiration (90 jours avant) et le contrôle de la fenêtre de renouvellement à la réservation.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+stateDiagram-v2
+direction TB
+state "Valide" as Valide
+state "Renouvelable" as Renouvelable
+state "Expiré" as Expire
+state "Renouvellement en cours" as EnCours
+state "Remplacé" as Remplace
+[*] --> Valide : enregistrer(numéro, dates) [agent, original contrôlé]
+Valide --> Renouvelable : [expiration dans 90 jours ou moins] / e-mail d'alerte
+Valide --> EnCours : dépôt terminé (RDV DONE) [motif perte, vol, détérioration ou état civil]
+Renouvelable --> EnCours : dépôt terminé (RDV DONE)
+Renouvelable --> Expire : [date d'expiration dépassée]
+Expire --> EnCours : dépôt terminé (RDV DONE)
+EnCours --> Remplace : marquerPret(numéro du nouveau) [agent] / nouveau document enregistré (Valide), e-mail pour le retrait
+Remplace --> [*]
+note right of EnCours
+  Nouvelle réservation pour ce document
+  refusée jusqu'au retrait (RDV PICKUP DONE)
+end note
+note right of Renouvelable
+  Fenêtre de renouvellement ouverte :
+  la réservation est acceptée
+end note
+note left of Valide
+  Hors fenêtre : réservation refusée,
+  sauf perte, vol, détérioration
+  ou changement d'état civil
+end note
+  </script></div>
+</section>
+
+<section class="page">
+  <header class="h"><h2>20. États-transitions – Entrée de liste d'attente (WaitlistEntry)</h2><span class="tag">États-transitions</span></header>
+  <p class="desc">Une seule offre à la fois : si la personne notifiée ne réserve pas dans les 2 heures, le créneau passe à la suivante.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+stateDiagram-v2
+direction LR
+state "En attente" as EnAttente
+state "Notifié" as Notifie
+state "Servi" as Servi
+state "Expiré" as Expire
+state "Retiré" as Retire
+[*] --> EnAttente : rejoindreListe() [aucun créneau libre]
+EnAttente --> Notifie : créneau libéré [premier de la file] / e-mail, expireLe = maintenant + 2 h
+Notifie --> Servi : reserver() [avant expireLe]
+Notifie --> Expire : après(expireLe) [pas de réservation] / proposer au suivant
+EnAttente --> Expire : [date souhaitée dépassée]
+EnAttente --> Retire : quitterListe()
+Servi --> [*]
+Expire --> [*]
+Retire --> [*]
+  </script></div>
+</section>
+
+<!-- ============ ACTIVITÉ ============ -->
+<section class="page portrait">
+  <header class="h"><h2>21. Activité – Réserver un rendez-vous (1/2 : éligibilité)</h2><span class="tag">Activité</span></header>
+  <p class="desc">Du démarrage jusqu'à l'affichage des pièces à apporter. Le connecteur A renvoie à la page suivante.</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+flowchart TD
+  D0(("&nbsp;")):::noir --> A1["Se connecter"]
+  A1 --> Q1{"Compte non suspendu ?<br/>(e-mail déjà vérifié<br/>à la 1re connexion)"}
+  Q1 -->|"Non"| A2["Afficher le blocage<br/>(date de fin<br/>de suspension)"]
+  A2 --> F1((("&nbsp;"))):::noir
+  Q1 -->|"Oui"| A3["Choisir le demandeur :<br/>moi ou un enfant"]
+  A3 --> A4["Choisir le document :<br/>CNIBE, passeport ou permis"]
+  A4 --> Q2{"Type de demande ?"}
+  Q2 -->|"Première demande"| A6["Vérifier l'éligibilité<br/>(âge, fenêtre, RDV actif,<br/>demande en cours)"]
+  Q2 -->|"Renouvellement"| A5["Choisir le motif"]
+  A5 --> A6
+  A6 --> Q3{"Éligible ?"}
+  Q3 -->|"Non"| A7["Afficher le motif du refus<br/>et la date d'ouverture"]
+  A7 --> F1
+  Q3 -->|"Oui"| A8["Afficher les pièces à apporter<br/>(information : l'agent les<br/>contrôlera au guichet)"]
+  A8 --> CA(("A")):::conn
+  classDef noir fill:#1a202c,stroke:#1a202c
+  classDef conn fill:#ebf4ff,stroke:#2b6cb0,stroke-width:2px
+  </script></div>
+</section>
+
+<section class="page portrait">
+  <header class="h"><h2>21. Activité – Réserver un rendez-vous (2/2 : créneau et confirmation)</h2><span class="tag">Activité</span></header>
+  <p class="desc">Du connecteur A jusqu'à la fin. Après la création du rendez-vous, l'envoi de l'e-mail et l'affichage du ticket se font en parallèle (barres de fourche et de jonction).</p>
+  <div class="dia"><script type="text/x-mermaid" class="mmd">
+flowchart TD
+  CA(("A")):::conn --> A9["Choisir la commune<br/>(portée commune ou wilaya)"]
+  A9 --> A10["Choisir une date<br/>(J+1 à J+30)"]
+  A10 --> Q5{"Créneau libre ?"}
+  Q5 -->|"Non"| Q6{"Essayer une<br/>autre date ?"}
+  Q6 -->|"Oui"| A10
+  Q6 -->|"Non"| A11["Rejoindre la liste d'attente"]
+  A11 --> F2((("&nbsp;"))):::noir
+  Q5 -->|"Oui"| A12["Choisir un créneau<br/>et confirmer"]
+  A12 --> Q7{"Créneau toujours libre ?<br/>(contrainte d'unicité)"}
+  Q7 -->|"Non"| A10
+  Q7 -->|"Oui"| A13["Créer le rendez-vous (CONFIRMED)<br/>générer le code et le QR"]
+  A13 --> FK["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]:::barre
+  FK --> A14["Envoyer l'e-mail<br/>de confirmation"]
+  FK --> A15["Afficher le ticket"]
+  A14 --> JN["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]:::barre
+  A15 --> JN
+  JN --> F2
+  classDef noir fill:#1a202c,stroke:#1a202c
+  classDef barre fill:#1a202c,stroke:#1a202c,font-size:3px,line-height:3px
+  classDef conn fill:#ebf4ff,stroke:#2b6cb0,stroke-width:2px
+  </script></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+// ---------- Générateur de diagrammes de cas d'utilisation (SVG) ----------
+const INK = '#1a202c', LINE = '#4a5568', BLUE = '#2b6cb0', BLUEBG = '#ebf4ff';
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function txt(x, y, text, size, weight, anchor, fill, style) {
+  const ls = text.split('\n'), lh = size * 1.2;
+  const y0 = y - (ls.length - 1) * lh / 2 + size * 0.35;
+  return `<text x="${x}" y="${y0}" font-size="${size}" font-weight="${weight || 400}" text-anchor="${anchor || 'middle'}" fill="${fill || INK}" ${style || ''}>` +
+    ls.map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${esc(l)}</tspan>`).join('') + `</text>`;
+}
+function actor(x, y, name, stereo) {
+  return `<g fill="none" stroke="${INK}" stroke-width="2.2"><circle cx="${x}" cy="${y - 46}" r="16"/>` +
+    `<path d="M${x} ${y - 30}V${y + 10}M${x - 24} ${y - 16}H${x + 24}M${x} ${y + 10}L${x - 18} ${y + 42}M${x} ${y + 10}L${x + 18} ${y + 42}"/></g>` +
+    (stereo ? txt(x, y + 64, stereo, 14, 400, 'middle', LINE) : '') +
+    txt(x, y + (stereo ? 84 : 66), name, 18, 700);
+}
+function useCase(cfg) {
+  const W = 1400, RX = 175, RY = 32, rowH = 80, gap = 16, sysL = 205, sysR = 1195;
+  const hasCh = cfg.cases.some(c => c.ch && c.ch.length);
+  const c1 = hasCh ? 395 : 700, c2 = 1005;
+  let y = 130;
+  for (const c of cfg.cases) {
+    const n = Math.max(1, (c.ch || []).length);
+    c.cy = y + (n - 1) * rowH / 2;
+    (c.ch || []).forEach((k, i) => { k.cy = y + i * rowH; });
+    y += n * rowH + gap;
+  }
+  const sysB = y + 4;
+  const H = sysB + (cfg.note ? 100 : 30);
+  // positions des acteurs
+  const place = (list) => {
+    list.forEach(a => {
+      const ys = cfg.cases.filter(c => (c.a || []).includes(a.id)).map(c => c.cy);
+      a.y = ys.length ? ys.reduce((s, v) => s + v, 0) / ys.length : (130 + sysB) / 2;
+    });
+    list.sort((p, q) => p.y - q.y);
+    for (let i = 1; i < list.length; i++) if (list[i].y - list[i - 1].y < 190) list[i].y = list[i - 1].y + 190;
+  };
+  const L = cfg.left || [], R = cfg.right || [];
+  place(L); place(R);
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Arial, sans-serif">` +
+    `<defs><marker id="open-${cfg.id}" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L12 6L0 12" fill="none" stroke="${LINE}" stroke-width="1.6"/></marker>` +
+    `<marker id="gen-${cfg.id}" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="18" markerHeight="18" orient="auto"><path d="M1 1L15 8L1 15Z" fill="#ffffff" stroke="${INK}" stroke-width="1.6"/></marker></defs>` +
+    `<rect x="${sysL}" y="40" width="${sysR - sysL}" height="${sysB - 40}" rx="10" fill="#fcfcfd" stroke="${INK}" stroke-width="1.8"/>` +
+    txt(sysL + 18, 70, cfg.system, 20, 700, 'start');
+  // associations
+  for (const a of L) for (const c of cfg.cases) if ((c.a || []).includes(a.id))
+    s += `<line x1="${a.x + 26}" y1="${a.y - 16}" x2="${c1 - RX}" y2="${c.cy}" stroke="${LINE}" stroke-width="1.4"/>`;
+  for (const a of R) for (const c of cfg.cases) if ((c.a || []).includes(a.id))
+    s += `<line x1="${a.x - 26}" y1="${a.y - 16}" x2="${c1 + RX}" y2="${c.cy}" stroke="${LINE}" stroke-width="1.4"/>`;
+  // include / extend
+  for (const c of cfg.cases) for (const k of (c.ch || [])) {
+    const bx = c1 + RX, by = c.cy, kx = c2 - RX, ky = k.cy;
+    const d = k.r === 'include' ? `M${bx} ${by}L${kx} ${ky}` : `M${kx} ${ky}L${bx} ${by}`;
+    s += `<path d="${d}" fill="none" stroke="${LINE}" stroke-width="1.5" stroke-dasharray="8 6" marker-end="url(#open-${cfg.id})"/>`;
+    const t = 0.58, lx = bx + t * (kx - bx), ly = by + t * (ky - by);
+    s += `<rect x="${lx - 62}" y="${ly - (k.c ? 30 : 20)}" width="124" height="${k.c ? 40 : 22}" fill="#ffffff" opacity="0.92"/>`;
+    s += txt(lx, ly - (k.c ? 18 : 9), k.r === 'include' ? '«include»' : '«extend»', 14, 600, 'middle', '#2d3748');
+    if (k.c) s += txt(lx, ly + 1, k.c, 13, 400, 'middle', '#4a5568', 'font-style="italic"');
+  }
+  // ovales
+  for (const c of cfg.cases) {
+    s += `<ellipse cx="${c1}" cy="${c.cy}" rx="${RX}" ry="${RY}" fill="${c.main ? BLUEBG : '#ffffff'}" stroke="${c.main ? BLUE : INK}" stroke-width="${c.main ? 2.6 : 1.6}"/>`;
+    s += txt(c1, c.cy, c.l, 17, c.main ? 700 : 500);
+    for (const k of (c.ch || [])) {
+      s += `<ellipse cx="${c2}" cy="${k.cy}" rx="${RX}" ry="${RY}" fill="#ffffff" stroke="${LINE}" stroke-width="1.4"/>`;
+      s += txt(c2, k.cy, k.l, 16, 400);
+    }
+  }
+  // généralisation entre acteurs [enfant, parent] : trait plein, triangle creux côté parent
+  for (const [ci, pi] of (cfg.gen || [])) {
+    const all = [...L, ...R], a = all.find(x => x.id === ci), b = all.find(x => x.id === pi);
+    const down = b.y > a.y;
+    s += `<line x1="${a.x}" y1="${down ? a.y + 96 : a.y - 66}" x2="${b.x}" y2="${down ? b.y - 66 : b.y + 96}" stroke="${INK}" stroke-width="1.8" marker-end="url(#gen-${cfg.id})"/>`;
+  }
+  for (const a of L) s += actor(a.x, a.y, a.name, a.st);
+  for (const a of R) s += actor(a.x, a.y, a.name, a.st);
+  if (cfg.note) {
+    s += `<path d="M${sysL} ${sysB + 24}H${sysR - 24}L${sysR} ${sysB + 48}V${sysB + 84}H${sysL}Z" fill="#fffbea" stroke="${LINE}" stroke-width="1.2"/>`;
+    s += txt((sysL + sysR) / 2, sysB + 54, cfg.note, 15, 400, 'middle', '#2d3748');
+  }
+  return s + '</svg>';
+}
+const A_CIT = () => ({ id: 'cit', x: 95, name: 'Citoyen' });
+const A_AGT = () => ({ id: 'agt', x: 95, name: 'Agent de guichet' });
+const A_ADM = () => ({ id: 'adm', x: 95, name: 'Administrateur\nnational' });
+const A_WADM = () => ({ id: 'wadm', x: 95, name: 'Administrateur\nde wilaya' });
+
+document.getElementById('uc-global').innerHTML = useCase({
+  id: 'g', system: 'Plateforme Dorek',
+  left: [A_CIT()],
+  right: [{ id: 'agt', x: 1305, name: 'Agent de guichet' }, { id: 'wadm', x: 1305, name: 'Administrateur\nde wilaya' },
+    { id: 'adm', x: 1305, name: 'Administrateur\nnational' }, { id: 'plan', x: 1305, name: 'Planificateur', st: '«système»' }],
+  gen: [['adm', 'wadm']],
+  note: 'Tous les cas, sauf « S\'inscrire », incluent « S\'authentifier ». Chaque changement d\'état\nd\'un rendez-vous envoie un e-mail via le serveur SMTP (acteur secondaire non représenté).',
+  cases: [
+    { l: "S'authentifier", a: ['cit', 'agt', 'wadm'] },
+    { l: "S'inscrire", a: ['cit'] },
+    { l: 'Gérer son compte, consulter\nses documents et ses enfants', a: ['cit'] },
+    { l: 'Réserver un rendez-vous', a: ['cit'], main: true },
+    { l: 'Gérer ses rendez-vous\n(annuler, déplacer, ticket)', a: ['cit'] },
+    { l: "Suivre la file d'attente\net son document", a: ['cit'] },
+    { l: 'Vérifier un rendez-vous\n(QR code ou code)', a: ['agt'], main: true },
+    { l: 'Traiter la file du jour,\ncontrôler les pièces', a: ['agt'] },
+    { l: 'Clôturer un rendez-vous,\nmarquer un document prêt', a: ['agt'] },
+    { l: 'Gérer le dossier du citoyen\n(enfants, documents)', a: ['agt'] },
+    { l: 'Paramétrer guichets\net horaires de sa wilaya', a: ['wadm'] },
+    { l: 'Gérer les comptes agents', a: ['wadm'] },
+    { l: 'Superviser\n(statistiques, audit)', a: ['wadm'] },
+    { l: 'Paramétrer procédures, règles\nde pièces et territoire', a: ['adm'] },
+    { l: 'Envoyer les rappels', a: ['plan'] },
+    { l: 'Marquer les absents', a: ['plan'] },
+    { l: "Alerter avant l'expiration\nd'un document", a: ['plan'] }
+  ]
+});
+
+document.getElementById('uc-citoyen').innerHTML = useCase({
+  id: 'c', system: 'Plateforme Dorek – espace citoyen', left: [A_CIT()],
+  note: 'Tous les cas, sauf « S\'inscrire », incluent « S\'authentifier ».\nUn seul rendez-vous actif par demandeur et par type de document.',
+  cases: [
+    { l: "S'inscrire", a: ['cit'], ch: [{ l: 'Accepter le traitement\ndes données (loi 18-07)', r: 'include' }, { l: "Vérifier l'adresse e-mail\n(code à 6 chiffres, une fois)", r: 'include' }] },
+    { l: "S'authentifier", a: ['cit'], ch: [{ l: 'Réinitialiser le mot de passe', r: 'extend', c: '[mot de passe oublié]' }] },
+    { l: 'Gérer son profil', a: ['cit'], ch: [{ l: 'Consulter et exporter\nses données', r: 'extend' }, { l: 'Supprimer son compte', r: 'extend', c: '[demande du citoyen]' }] },
+    { l: 'Consulter ses enfants mineurs\n(ajoutés au guichet)', a: ['cit'] },
+    { l: 'Consulter ses documents\n(enregistrés au guichet)', a: ['cit'] },
+    { l: 'Réserver un rendez-vous', a: ['cit'], main: true, ch: [
+      { l: 'Choisir le demandeur\n(moi ou un enfant)', r: 'include' },
+      { l: "Vérifier l'éligibilité", r: 'include' },
+      { l: 'Consulter les pièces\nà apporter', r: 'include' },
+      { l: 'Choisir commune et créneau', r: 'include' },
+      { l: "Rejoindre la liste d'attente", r: 'extend', c: '[aucun créneau libre]' }] },
+    { l: 'Gérer ses rendez-vous', a: ['cit'], ch: [{ l: 'Annuler un rendez-vous', r: 'extend', c: '[au moins 2 h avant]' }, { l: 'Déplacer un rendez-vous', r: 'extend', c: '[au moins 2 h avant]' }] },
+    { l: 'Consulter son ticket\n(code + QR)', a: ['cit'], ch: [{ l: 'Télécharger le ticket PDF', r: 'extend' }, { l: 'Ajouter au calendrier (.ics)', r: 'extend' }] },
+    { l: 'Suivre sa position\ndans la file (jour J)', a: ['cit'] },
+    { l: 'Suivre son document\n(fabrication, prêt, retiré)', a: ['cit'] },
+    { l: 'Réserver le retrait\ndu document', a: ['cit'], ch: [{ l: 'Vérifier que le document\nest prêt', r: 'include' }] },
+    { l: 'Noter le service', a: ['cit'] },
+    { l: 'Consulter ses notifications', a: ['cit'] }
+  ]
+});
+
+document.getElementById('uc-agent').innerHTML = useCase({
+  id: 'a', system: 'Plateforme Dorek – espace agent', left: [A_AGT()],
+  note: 'Toute action de l\'agent est tracée dans le journal d\'audit.\nL\'agent ne voit aucune donnée d\'une autre commune.',
+  cases: [
+    { l: "S'authentifier", a: ['agt'], ch: [{ l: 'Réinitialiser le mot de passe', r: 'extend', c: '[mot de passe oublié]' }] },
+    { l: 'Consulter la file du jour', a: ['agt'], ch: [{ l: 'Filtrer par statut', r: 'extend' }] },
+    { l: 'Vérifier un rendez-vous', a: ['agt'], main: true, ch: [
+      { l: 'Scanner le QR code', r: 'include' },
+      { l: 'Contrôler signature, date,\ncommune et fenêtre horaire', r: 'include' },
+      { l: 'Saisir le code\nmanuellement', r: 'extend', c: '[caméra indisponible]' }] },
+    { l: "Enregistrer l'arrivée\n(check-in)", a: ['agt'], ch: [{ l: "Tracer l'action\n(journal d'audit)", r: 'include' }] },
+    { l: 'Appeler le suivant', a: ['agt'], ch: [{ l: "Mettre à jour\nl'écran de salle", r: 'include' }] },
+    { l: 'Consulter la fiche\ndu rendez-vous', a: ['agt'], ch: [{ l: 'Voir le tuteur légal', r: 'extend', c: '[demandeur mineur]' }] },
+    { l: 'Contrôler les pièces\n(originaux)', a: ['agt'], ch: [{ l: 'Cocher les pièces\nprésentées', r: 'include' }] },
+    { l: 'Clôturer le rendez-vous', a: ['agt'], main: true, ch: [
+      { l: 'Notifier le citoyen\npar e-mail', r: 'include' },
+      { l: 'Signaler un dossier\nincomplet', r: 'extend', c: '[pièce obligatoire manquante]' }] },
+    { l: 'Marquer « document prêt\nau retrait »', a: ['agt'], ch: [{ l: 'Saisir le numéro\ndu nouveau document', r: 'include' }, { l: 'Notifier le citoyen\npar e-mail', r: 'include' }] },
+    { l: 'Rattacher un enfant\nau compte du parent', a: ['agt'], ch: [{ l: 'Rechercher le parent par son\nNIN (commune de l\'agent)', r: 'include' }, { l: 'Contrôler le livret\nde famille', r: 'include' }] },
+    { l: 'Enregistrer un document\ndu citoyen', a: ['agt'], ch: [{ l: "Contrôler l'original\n(numéro, dates)", r: 'include' }] }
+  ]
+});
+
+document.getElementById('uc-admin').innerHTML = useCase({
+  id: 'd', system: 'Plateforme Dorek – espace administrateur', left: [A_ADM(), A_WADM()],
+  gen: [['adm', 'wadm']],
+  note: 'Tous les cas incluent « S\'authentifier » et sont tracés dans le journal d\'audit.\nL\'administrateur de wilaya agit sur sa wilaya seulement ; l\'administrateur national\nhérite de tous ses cas, sur toutes les wilayas, et gère seul le référentiel national.',
+  cases: [
+    { l: 'Gérer le référentiel\ngéographique', a: ['adm'], ch: [{ l: 'Importer wilayas et\ncommunes (fichier)', r: 'extend', c: '[première installation]' }] },
+    { l: 'Gérer les types\nde document', a: ['adm'], ch: [{ l: 'Définir validité, fenêtre\net âge minimal', r: 'include' }] },
+    { l: 'Gérer les procédures', a: ['adm'], ch: [{ l: 'Définir la durée\ndu créneau', r: 'include' }, { l: 'Activer / désactiver\nune procédure', r: 'extend' }] },
+    { l: 'Gérer les règles\nde pièces', a: ['adm'], main: true, ch: [{ l: "Définir la condition\nd'application", r: 'include' }, { l: 'Saisir la référence légale', r: 'include' }] },
+    { l: 'Gérer les jours fériés\net les paramètres', a: ['adm'] },
+    { l: 'Gérer les guichets', a: ['wadm'], ch: [{ l: 'Affecter les procédures\ntraitées', r: 'include' }] },
+    { l: 'Gérer les horaires', a: ['wadm'], ch: [{ l: 'Définir une période\nspéciale (Ramadan)', r: 'extend' }] },
+    { l: 'Gérer les comptes agents', a: ['wadm'], main: true, ch: [{ l: 'Affecter commune\net guichet', r: 'include' }, { l: 'Désactiver un agent', r: 'extend' }] },
+    { l: 'Lever une suspension', a: ['wadm'] },
+    { l: 'Consulter le tableau\nde bord', a: ['wadm'], ch: [{ l: 'Filtrer par commune\net période', r: 'extend' }] },
+    { l: "Consulter le journal\nd'audit", a: ['wadm'] }
+  ]
+});
+
+// ---------- Mermaid ----------
+mermaid.initialize({
+  startOnLoad: false, securityLevel: 'loose', theme: 'default',
+  themeVariables: { fontSize: '17px', fontFamily: 'Segoe UI, Arial, sans-serif' },
+  sequence: { useMaxWidth: true, wrap: true, width: 190, actorMargin: 40, messageMargin: 34, actorFontSize: 17, messageFontSize: 16, noteFontSize: 15, mirrorActors: true, boxMargin: 8 },
+  class: { useMaxWidth: true }, state: { useMaxWidth: true },
+  flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis', nodeSpacing: 50, rankSpacing: 70 }
+});
+(async () => {
+  const errs = [];
+  const nodes = [...document.querySelectorAll('script.mmd')];
+  for (const [i, n] of nodes.entries()) {
+    const title = n.closest('section').querySelector('h2').textContent;
+    try {
+      const { svg } = await mermaid.render('mmd' + i, n.textContent);
+      n.outerHTML = '<div class="mermaid">' + svg + '</div>';
+    } catch (e) { errs.push(title + ' : ' + String(e.message || e).slice(0, 300)); }
+  }
+  document.getElementById('errors').textContent = errs.join(' || ');
+  document.body.setAttribute('data-done', errs.length ? 'errors' : 'ok');
+})();
+</script>
+</body>
+</html>

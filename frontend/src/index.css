@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Segoe UI", system-ui, sans-serif;
+  --color-brand-50: #eef8f2;
+  --color-brand-100: #d5eedf;
+  --color-brand-200: #aedcc2;
+  --color-brand-500: #2e8b57;
+  --color-brand-600: #1f6f43;
+  --color-brand-700: #185836;
+  --color-brand-800: #12432a;
+  --color-alert-500: #d62828;
+}
+
+html, body { background: #f6f8f7; color: #1a202c; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
+
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(46,139,87,.45) } 100% { box-shadow: 0 0 0 18px rgba(46,139,87,0) } }
+.pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
